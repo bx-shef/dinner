@@ -10,9 +10,9 @@ services:
     expose:
       - "3000"
     environment:
-      VIRTUAL_HOST: ${DOMAIN:-dinner.bx-shef.by}
+      VIRTUAL_HOST: ${DOMAIN:-polls.bx-shef.by}
       VIRTUAL_PORT: "3000"
-      LETSENCRYPT_HOST: ${DOMAIN:-dinner.bx-shef.by}
+      LETSENCRYPT_HOST: ${DOMAIN:-polls.bx-shef.by}
       LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
       RUNNER_URL: ${RUNNER_URL:-}
       RUNNER_SECRET: ${RUNNER_SECRET:-}

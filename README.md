@@ -26,16 +26,15 @@ npm run dev
 
 ## Docker на общем сервере
 
-Для `dinner.bx-shef.by` используется существующая сеть `proxy-net` с nginx-proxy и acme-companion, как в [bx-shef/polls](https://github.com/bx-shef/polls/tree/main/deploy). DNS домена должен указывать на общий прокси. У приложения пока нет семейной авторизации, поэтому перед подключением публичного домена ограничьте доступ на прокси, включая пути `/api/*`. Для загрузки фото до 11 МиБ задайте для этого виртуального хоста `client_max_body_size 12m;` с учётом multipart-обёртки.
+Сейчас домен по умолчанию — `polls.bx-shef.by`. Для будущего переезда задайте `DOMAIN=dinner.bx-shef.by` в `.env`. Используется существующая сеть `proxy-net` с nginx-proxy и acme-companion, как в [bx-shef/polls](https://github.com/bx-shef/polls/tree/main/deploy). DNS домена должен указывать на общий прокси. У приложения пока нет семейной авторизации, поэтому перед подключением публичного домена ограничьте доступ на прокси, включая пути `/api/*`. Для загрузки фото до 11 МиБ задайте для этого виртуального хоста `client_max_body_size 12m;` с учётом multipart-обёртки.
 
-Из корня репозитория при первом запуске скопируйте `.env.example` в `.env`. Там можно задать `LETSENCRYPT_EMAIL` и заполнить параметры ИИ. Для ручного деплоя:
+На сервере понадобятся Git, Bash, Python 3, Docker и Compose v2 с поддержкой `up --wait`. Из отдельного checkout проекта запустите:
 
 ```sh
-docker compose --env-file .env -f deploy/compose.yaml config --quiet
-docker compose --env-file .env -f deploy/compose.yaml build
-docker compose --env-file .env -f deploy/compose.yaml up -d --no-build --pull never
-docker compose --env-file .env -f deploy/compose.yaml ps
+bash deploy/rollout.sh
 ```
+
+Скрипт при первом запуске создаёт `.env` из шаблона с правами 600. Для дополнительных настроек заполните `LETSENCRYPT_EMAIL`, параметры ИИ или `DOMAIN`. При повторной выкатке сначала обновите checkout командой `git pull --ff-only origin main`. Скрипт проверяет, объявлен ли домен через `VIRTUAL_HOST` другого запущенного контейнера в `proxy-net`, собирает образ и ждёт статуса healthy. Если домен занят опросами, скрипт укажет имя контейнера и завершится; переключение действующего сервиса выполняется отдельно.
 
 Образ собирается локально под тегом `dinner:local`. Одна копия приложения хранит PGlite в томе `dinner_family-data`. Повторная сборка и замена контейнера сохраняют этот том. При первом запуске с пустым томом создаётся демонстрационное меню. Для резервного копирования остановите приложение и сохраните содержимое тома.
 

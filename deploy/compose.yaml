@@ -1,0 +1,38 @@
+name: dinner
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: ${APP_IMAGE:-dinner:local}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      VIRTUAL_HOST: ${DOMAIN:-dinner.bx-shef.by}
+      VIRTUAL_PORT: "3000"
+      LETSENCRYPT_HOST: ${DOMAIN:-dinner.bx-shef.by}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+      RUNNER_URL: ${RUNNER_URL:-}
+      RUNNER_SECRET: ${RUNNER_SECRET:-}
+      RUNNER_PROJECT: ${RUNNER_PROJECT:-family-menu}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+    volumes:
+      - family-data:/app/.data
+    networks:
+      - proxy-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
+
+networks:
+  proxy-net:
+    external: true
+
+volumes:
+  family-data:

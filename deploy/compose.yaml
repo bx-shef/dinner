@@ -10,6 +10,7 @@ services:
     expose:
       - "3000"
     environment:
+      DINNER_PIN_HASH: ${DINNER_PIN_HASH:?Запустите deploy/rollout.sh для настройки PIN}
       VIRTUAL_HOST: ${DOMAIN:-polls.bx-shef.by}
       VIRTUAL_PORT: "3000"
       LETSENCRYPT_HOST: ${DOMAIN:-polls.bx-shef.by}

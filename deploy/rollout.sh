@@ -3,9 +3,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
-if [[ ! -e .env ]]; then
-  (umask 077; set -o noclobber; cat .env.example > .env)
-fi
+python3 deploy/setup-pin.py
 compose=(docker compose --env-file .env -p dinner -f deploy/compose.yaml)
 "${compose[@]}" config --quiet
 domain=$("${compose[@]}" config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["app"]["environment"]["VIRTUAL_HOST"])')

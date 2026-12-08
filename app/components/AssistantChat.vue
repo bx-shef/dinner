@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onBeforeUnmount, onMounted } from "vue";
-import { Mic, Square, Send, Volume2, Camera } from "lucide-vue-next";
 const emit = defineEmits(["photo"]);
 const draft = ref(""),
   messages = ref([]),
@@ -108,37 +107,48 @@ function speak(text) {
 }
 </script>
 <template>
-  <section class="panel">
-    <h2>Помощник на кухне</h2>
-    <p class="muted">Спросите о меню, остатках или покупках.</p>
-    <div v-for="(m, i) in messages" :key="i" class="message">
-      <small>{{ m.role === "user" ? "Вы" : m.source }}</small>
-      <p>{{ m.content }}</p>
-      <button v-if="m.role === 'assistant'" @click="speak(m.content)">
-        <Volume2 :size="16" /> Озвучить
-      </button>
-    </div>
-    <label
-      >Сообщение<textarea
-        v-model="draft"
-        maxlength="2000"
-        placeholder="Что купить на два дня?"
-      />
-    </label>
-    <div class="actions">
-      <button :disabled="busy" @click="mic">
-        <component :is="recording ? Square : Mic" :size="17" />{{
-          recording ? "Завершить" : "Записать"
-        }}</button
-      ><button @click="emit('photo')"><Camera :size="17" /> Фото</button
-      ><button
-        class="primary"
-        :disabled="busy || recording || !draft.trim()"
-        @click="send"
-      >
-        <Send :size="16" /> Отправить
-      </button>
-    </div>
-    <p role="status">{{ busy ? "Обработка…" : notice }}</p>
-  </section>
+  <B24Card
+    title="Помощник на кухне"
+    description="Спросите о меню, остатках или покупках."
+    ><div class="stack">
+      <div v-for="(m, i) in messages" :key="i" class="message">
+        <small>{{ m.role === "user" ? "Вы" : m.source }}</small>
+        <p>{{ m.content }}</p>
+        <B24Button
+          v-if="m.role === 'assistant'"
+          label="Озвучить"
+          @click="speak(m.content)"
+        />
+      </div>
+      <B24FormField label="Сообщение"
+        ><B24Textarea
+          v-model="draft"
+          maxlength="2000"
+          placeholder="Что купить на два дня?"
+      /></B24FormField>
+      <div class="actions">
+        <B24Button
+          :disabled="busy"
+          :icon="
+            recording ? 'i-bx24-outline-stop-m' : 'i-bx24-outline-microphone-on'
+          "
+          :label="recording ? 'Завершить' : 'Записать'"
+          @click="mic"
+        /><B24Button
+          icon="i-bx24-outline-camera"
+          label="Фото"
+          @click="emit('photo')"
+        /><B24Button
+          color="air-primary"
+          :disabled="busy || recording || !draft.trim()"
+          icon="i-bx24-outline-send"
+          label="Отправить"
+          @click="send"
+        />
+      </div>
+      <p v-if="busy || notice" role="status">
+        {{ busy ? "Обработка…" : notice }}
+      </p>
+    </div></B24Card
+  >
 </template>

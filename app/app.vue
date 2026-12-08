@@ -1,6 +1,6 @@
 <script setup>
-import MenuView from "./MenuView.vue";
-import "./style.css";
+import { ru } from "@bxshefby/b24ui-nuxt/locale";
+const MenuView = defineAsyncComponent(() => import("./MenuView.vue"));
 
 const login = useRoute().path === "/login";
 function restored(e) {
@@ -10,6 +10,8 @@ onMounted(() => window.addEventListener("pageshow", restored));
 onBeforeUnmount(() => window.removeEventListener("pageshow", restored));
 </script>
 <template>
-  <PinLogin v-if="login" />
-  <MenuView v-else />
+  <B24App :locale="ru" :toaster="{ position: 'top-center' }">
+    <PinLogin v-if="login" />
+    <MenuView v-else />
+  </B24App>
 </template>

@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from "vue";
-import { Camera, ImagePlus, Plus } from "lucide-vue-next";
 const props = defineProps(["state", "save"]),
   emit = defineEmits(["done"]);
 const soup = ref(false),
@@ -81,89 +80,113 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <section class="panel">
-    <h2>Внести по фото</h2>
-    <label
-      >Что на снимке<select
+  <div class="stack">
+    <B24FormField label="Что на снимке"
+      ><B24Select
         v-model="mode"
         :disabled="busy"
-        @change="
+        :items="[
+          { value: 'dish', label: 'Готовое блюдо' },
+          { value: 'product', label: 'Упаковка продукта' },
+        ]"
+        @update:model-value="
           result = '';
           name = '';
           choices = [];
           rows = [{ id: '', qty: 100 }];
         "
-      >
-        <option value="dish">Готовое блюдо</option>
-        <option value="product">Упаковка продукта</option>
-      </select></label
-    >
+    /></B24FormField>
     <div class="actions">
-      <label class="file"
-        ><Camera :size="18" /> Снять<input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          :disabled="busy"
-          @change="inspect" /></label
-      ><label class="file"
-        ><ImagePlus :size="18" /> Из галереи<input
-          type="file"
-          accept="image/*"
-          :disabled="busy"
-          @change="inspect"
-      /></label>
+      <B24Button
+        icon="i-bx24-outline-camera"
+        label="Снять"
+        :disabled="busy"
+        @click="$refs.camera.click()"
+      /><B24Button
+        icon="i-bx24-outline-image"
+        label="Из галереи"
+        :disabled="busy"
+        @click="$refs.gallery.click()"
+      />
     </div>
+    <input
+      ref="camera"
+      type="file"
+      hidden
+      accept="image/*"
+      capture="environment"
+      @change="inspect"
+    /><input
+      ref="gallery"
+      type="file"
+      hidden
+      accept="image/*"
+      @change="inspect"
+    />
     <img v-if="preview" :src="preview" class="preview" alt="Выбранный снимок" />
     <p v-if="busy" role="status">Распознаём…</p>
-    <p v-if="result" class="hint">{{ source }} · {{ result }}</p>
+    <B24Alert v-if="result" :title="source" :description="result" />
     <p v-if="message" role="status">{{ message }}</p>
     <template v-if="mode === 'dish'"
-      ><label
-        >Название блюда<input
+      ><B24FormField label="Название блюда"
+        ><B24Input
           v-model="name"
           maxlength="90"
           placeholder="Например, домашние отбивные"
-      /></label>
-      <div class="actions">
-        <button v-for="c in choices" :key="c" @click="name = c">{{ c }}</button>
+      /></B24FormField>
+      <div v-if="choices.length" class="actions">
+        <B24Button v-for="c in choices" :key="c" :label="c" @click="name = c" />
       </div>
-      <label><input type="checkbox" v-model="soup" /> Это суп</label>
+      <B24Checkbox variant="list" v-model="soup" label="Это суп" />
       <h3>Ингредиенты на порцию</h3>
-      <p class="muted">
-        Проверьте состав и вес для расчёта покупок и ограничений.
-      </p></template
+      <p>Проверьте состав и вес для расчёта покупок и ограничений.</p></template
     >
-    <div v-for="(r, i) in rows" :key="i" class="fields">
-      <select v-model="r.id" aria-label="Продукт">
-        <option value="">Продукт</option>
-        <option v-for="(p, k) in state.products" :value="k">
-          {{ p }}
-        </option></select
-      ><label
-        >Граммы<input type="number" min="1" v-model.number="r.qty" /></label
-      ><button
+    <div v-for="(r, i) in rows" :key="i" class="ingredients">
+      <B24FormField label="Продукт"
+        ><B24Select
+          v-model="r.id"
+          placeholder="Выберите"
+          :items="
+            Object.entries(state.products).map(([value, label]) => ({
+              value,
+              label,
+            }))
+          "
+      /></B24FormField>
+      <B24FormField label="Граммы"
+        ><B24Input
+          v-model.number="r.qty"
+          type="number"
+          inputmode="numeric"
+          min="1"
+      /></B24FormField>
+      <B24Button
         v-if="mode === 'dish'"
+        label="Убрать"
         @click="rows.splice(i, 1)"
-        aria-label="Убрать ингредиент"
-      >
-        ×
-      </button>
+      />
     </div>
-    <button v-if="mode === 'dish'" @click="rows.push({ id: '', qty: 100 })">
-      <Plus :size="16" /> Ингредиент
-    </button>
-    <details>
-      <summary>Новый продукт</summary>
-      <label>Название<input v-model="newProduct" maxlength="60" /></label
-      ><button @click="addProduct">Добавить в справочник</button>
-    </details>
-    <button
-      class="primary wide"
+    <B24Button
+      v-if="mode === 'dish'"
+      icon="i-bx24-outline-plus-m"
+      label="Ингредиент"
+      @click="rows.push({ id: '', qty: 100 })"
+    />
+    <B24Accordion :items="[{ label: 'Новый продукт' }]"
+      ><template #body
+        ><div class="stack">
+          <B24FormField label="Название"
+            ><B24Input v-model="newProduct" maxlength="60" /></B24FormField
+          ><B24Button
+            label="Добавить в справочник"
+            @click="addProduct"
+          /></div></template
+    ></B24Accordion>
+    <B24Button
+      color="air-primary"
       :disabled="busy || !rows.length || (mode === 'dish' && !name.trim())"
+      :label="mode === 'dish' ? 'Сохранить блюдо' : 'Добавить в запасы'"
       @click="confirm"
-    >
-      {{ mode === "dish" ? "Сохранить блюдо" : "Добавить в запасы" }}
-    </button>
-  </section>
+    />
+  </div>
 </template>

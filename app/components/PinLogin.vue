@@ -1,5 +1,4 @@
 <script setup>
-import { LockKeyhole } from "lucide-vue-next";
 const digits = ref([]);
 const busy = ref(false);
 const message = ref("");
@@ -31,27 +30,34 @@ onMounted(() => sessionStorage.removeItem("family-chat"));
 </script>
 <template>
   <main class="pin-page">
-    <form class="panel pin-form" @submit.prevent="enter">
-      <LockKeyhole :size="30" aria-hidden="true" />
-      <h1>Семейный стол</h1>
-      <p id="pin-label">Введите семейный PIN</p>
-      <div ref="fields">
-        <B24PinInput
-          v-model="digits"
-          aria-labelledby="pin-label"
-          type="number"
-          :length="4"
-          mask
-          autofocus
-          :disabled="busy"
-          placeholder="○"
-        />
-      </div>
-      <p v-if="message" role="alert">{{ message }}</p>
-      <button class="primary wide" :disabled="busy || digits.length !== 4">
-        {{ busy ? "Входим…" : "Войти" }}
-      </button>
-    </form>
+    <B24Card class="pin-form"
+      ><form @submit.prevent="enter">
+        <B24Icon name="i-bx24-outline-lock-l" class="size-8 text-primary" />
+        <h1>Семейный стол</h1>
+        <p id="pin-label">Введите семейный PIN</p>
+        <div ref="fields">
+          <B24PinInput
+            v-model="digits"
+            aria-labelledby="pin-label"
+            type="number"
+            :length="4"
+            mask
+            autofocus
+            :disabled="busy"
+            placeholder="○"
+          />
+        </div>
+        <p v-if="message" role="alert">{{ message }}</p>
+        <B24Button
+          type="submit"
+          block
+          color="air-primary"
+          :disabled="busy || digits.length !== 4"
+        >
+          {{ busy ? "Входим…" : "Войти" }}
+        </B24Button>
+      </form></B24Card
+    >
   </main>
 </template>
 <style scoped>
@@ -64,7 +70,11 @@ onMounted(() => sessionStorage.removeItem("family-chat"));
 .pin-form {
   width: min(100%, 360px);
   text-align: center;
-  padding: 28px 20px;
+}
+.pin-form form {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
 }
 .pin-form h1 {
   font-size: 2.1rem;
